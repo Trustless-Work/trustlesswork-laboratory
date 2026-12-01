@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BATCH_CONTRACT_IDS_MAX,
   clipBatchContractIds,
+  crossChainDestinationQueryKey,
   escrowDetailQueryKey,
   escrowListQueryKey,
 } from "./escrow-query-keys";
@@ -29,6 +30,16 @@ describe("escrow query keys", () => {
       "escrow",
       "kabc",
       "C123",
+    ]);
+    expect(
+      crossChainDestinationQueryKey("kabc", "C123", "multi-release", 0),
+    ).toEqual([
+      "escrow",
+      "kabc",
+      "C123",
+      "cross-chain-destination",
+      "multi-release",
+      0,
     ]);
   });
 });

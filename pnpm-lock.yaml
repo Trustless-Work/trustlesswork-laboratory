@@ -24,8 +24,8 @@ importers:
         specifier: ^5.102.8
         version: 5.102.8(@tanstack/react-query@5.102.8(react@19.2.8))(react@19.2.8)
       '@trustless-work/escrow-js':
-        specifier: 1.0.0-beta.1
-        version: 1.0.0-beta.1
+        specifier: 1.0.0-beta.3
+        version: 1.0.0-beta.3
       '@uiw/react-json-view':
         specifier: 2.0.0-alpha.43
         version: 2.0.0-alpha.43(@babel/runtime@7.29.7)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -682,12 +682,14 @@ packages:
 
   '@ledgerhq/errors@6.37.0':
     resolution: {integrity: sha512-T5yiKI5UX7ugeocdTF3TUsCIN2BH41Bio4ZeN410YFjFOf3es08n/5JyMzzKwzRgP0blG3HfBf7s7vJKqCSAeg==}
+    deprecated: This package is no longer maintained and will not receive updates. Published versions remain available.
 
   '@ledgerhq/hw-app-str@7.2.8':
     resolution: {integrity: sha512-VHICY9jyZW5LM/8zc/mSbW7fS2bAC1OTVOtRwdQLEDn6Gv9UaNcCWjaHI1UKAnDUqYX7DUQuIPiTP1b4O+mtUQ==}
 
   '@ledgerhq/hw-transport-webusb@6.29.12':
     resolution: {integrity: sha512-mMGKPYAUz9MNcURe+hSTSHwqPwCli6D0lCl15Z4hDOpcqhZ26vwoeWVKeQp53NNCetHOl0lauPkN43Gt9pIggg==}
+    deprecated: This package is no longer maintained. Use @ledgerhq/device-transport-kit-web-hid instead.
 
   '@ledgerhq/hw-transport@6.31.12':
     resolution: {integrity: sha512-FO5LRIXYC8ELtaohlO8qK0b3TfHUNBZ3+CXKPHiHj2jJwrxPf4s5kcgBYrmzuf1C/1vfrMOjzyty6OgrMIbU6Q==}
@@ -2349,8 +2351,8 @@ packages:
     peerDependencies:
       tslib: ^2.6.2
 
-  '@trustless-work/escrow-js@1.0.0-beta.1':
-    resolution: {integrity: sha512-3O+zXLhhewObD3oNRVzmeC8m056/m3g5cdgxPW7W9SpDDslCisd+ZsZN7M8+/haDPPnrfgmLdn5bYNptm6Jqgg==}
+  '@trustless-work/escrow-js@1.0.0-beta.3':
+    resolution: {integrity: sha512-EDfDZbEbYVcqbRbmG2n+OkN5t4YLcoXdSp3gMCoQfesLO1AcqndZSxK6aepH+xnr3aqboomWqX+myYDWiiFLlw==}
     engines: {node: '>=18'}
 
   '@ts-morph/common@0.27.0':
@@ -2960,6 +2962,7 @@ packages:
 
   axios-retry@4.5.0:
     resolution: {integrity: sha512-aR99oXhpEDGo0UuAlYcn2iGRds30k366Zfa05XWScR9QaQD4JYiP3/1Qt1u7YlefUOK+cn0CcwoL1oefavQUlQ==}
+    deprecated: axios-retry is no longer maintained. See https://github.com/softonic/axios-retry for alternatives.
     peerDependencies:
       axios: 0.x || 1.x
 
@@ -8728,7 +8731,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@trustless-work/escrow-js@1.0.0-beta.1': {}
+  '@trustless-work/escrow-js@1.0.0-beta.3': {}
 
   '@ts-morph/common@0.27.0':
     dependencies:

@@ -47,7 +47,7 @@ Every escrow is configured with a `roles` set at deploy. Authority is role-gated
 | **Release signers** | 1–5 | Authorize fund release; may raise a dispute |
 | **Dispute resolvers** | 1–5 | Resolve disputes and withdraw remaining funds when the escrow is terminal. **Cannot** open a dispute |
 | **Platform** | 1 address | Receives the platform fee at release; may raise a dispute. Fee-only capability (not the updater — that is `admin`) |
-| **Receiver** | 1 address | **Single Release only** — receives the net payout on release; may raise a dispute |
+| **Receiver** | 1 address | **Single Release only** — receives the net payout on release; may raise a dispute; exclusive owner of CCTP destination |
 | **Observers** | 0–5 | Read-only; no on-chain authority |
 
 **Composition rules that shape the UI / product design:**
@@ -57,7 +57,7 @@ Every escrow is configured with a `roles` set at deploy. Authority is role-gated
 - Admin and platform **may** be the same address (capability distinction, not forced address separation).
 - Funding does **not** grant a role — any depositor with the asset can fund.
 
-In **Multi Release**, there is no escrow-level receiver: each milestone has its own `receiver`.
+In **Multi Release**, there is no escrow-level receiver: each milestone has its own `receiver`, and that address alone can set or clear that milestone’s CCTP destination.
 
 ---
 
@@ -292,12 +292,27 @@ These are the V2 rules that most often reshape product UX (and that the lab make
 6. **Disputes need a reason** and freeze the disputed scope until a resolver acts.
 7. **Withdraw is terminal-only and full-sweep** in V2.
 8. **Admin ≠ platform** as capabilities: admin configures; platform earns the fee (addresses may coincide).
+9. **CCTP payouts are receiver-owned** — only the escrow/milestone receiver can register a destination; the release signer only decides *when* to release, never *where* the receiver is paid.
 
 ---
 
-## Out of scope — CCTP cross-chain destination
+## Cross-chain payouts (CCTP)
 
-V2 contracts may expose `set_cross_chain_destination` / `clear_cross_chain_destination` / `get_cross_chain_destination` for CCTP flows. Those are **direct Soroban contract calls**: there is no Core API v2 REST route and no `@trustless-work/escrow-js` method. Escrow Lab does **not** surface them — use a Soroban client if you need that path.
+When a receiver registers a destination, **release burns their net share on Stellar** through Circle CCTP and Circle’s **Forwarding Service** mints USDC on the destination chain. The receiver signs **once, on Stellar**. Trustless Work / platform fees still settle on Stellar. `resolve_dispute` and `withdraw_remaining_funds` always pay on Stellar, even if a destination is set.
+
+**Operate (receiver):**
+
+- **Set Cross-Chain Destination** — domain + recipient (`0x…` except Solana base58). Preview Circle’s forwarding fee (`GET /cctp/fee-quote/{domain}`); the value baked into the tx at build time is a snapshot, not a locked price. Cap: fee cannot exceed 10% of the escrow (single) or milestone (multi) amount.
+- **Clear Cross-Chain Destination** — next release pays on Stellar again.
+- **CCTP Attestation** — poll `GET /cctp/attestation/{burnTxHash}` with the Stellar release tx hash until `complete`. `forwardTxHash` is the destination mint when forwarding ran.
+
+**Reads (Information tab):** `cross-chain-destination`, `cctp-fee-quote`, `cctp-attestation`.
+
+**Domains:** `0` Ethereum, `1` Avalanche, `2` Optimism, `3` Arbitrum, `5` Solana, `6` Base, `7` Polygon. Domain `27` (Stellar) is never a valid destination.
+
+**Support:** only escrows deployed from a contract with cross-chain payouts. Others return `409 CCTP_NOT_SUPPORTED_BY_ESCROW`. Only **USDC** can be burned.
+
+SDK: `@trustless-work/escrow-js` `rest.setCrossChainDestination` / `clearCrossChainDestination` / `getCrossChainDestination` / `getCctpFeeQuote` / `getCctpAttestation`. Docs: [Cross-chain payouts (CCTP)](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/cross-chain-payouts-cctp).
 
 ---
 
@@ -307,13 +322,12 @@ V2 contracts may expose `set_cross_chain_destination` / `clear_cross_chain_desti
 - Not official API documentation (see [docs.trustlesswork.com](https://docs.trustlesswork.com/trustless-work) / V2 section).
 - Not a V1 guide — singular roles, `flags`, and V1 dispute/withdraw rules do not apply here.
 - Not mainnet-ready while V2 remains beta.
-- Not a CCTP / cross-chain destination UI (see above).
 
 ---
 
 ## In one sentence
 
-> Escrow Lab on V2 is a testnet sandbox where builders connect a wallet, choose Single or Multi Release, and walk the full role-gated lifecycle — deploy, fund, approve by threshold, release or dispute — using build → sign → submit on Stellar.
+> Escrow Lab on V2 is a testnet sandbox where builders connect a wallet, choose Single or Multi Release, and walk the full role-gated lifecycle — deploy, fund, approve by threshold, release or dispute, including receiver CCTP payouts — using build → sign → submit on Stellar.
 
 ---
 
@@ -322,5 +336,6 @@ V2 contracts may expose `set_cross_chain_destination` / `clear_cross_chain_desti
 - [Trustless Work documentation](https://docs.trustlesswork.com/trustless-work)
 - [V2 Single Release (docs)](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/deploy)
 - [V2 Multi Release (docs)](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/deploy-1)
+- [V2 Cross-chain payouts (CCTP)](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/cross-chain-payouts-cctp)
 - [Escrow Lab (OSS)](https://docs.trustlesswork.com/trustless-work/oss-dapps/escrow-lab)
 - [Project README](../README.md) — setup, environment variables, and wallets

@@ -36,6 +36,31 @@ const HUMAN_COPY: Record<string, string> = {
   VALIDATION_ERROR: "Request validation failed. Check the payload.",
   UNAUTHORIZED: "Unauthorized — check the API key configuration.",
   STELLAR_SIMULATION_FAILED: "Stellar simulation failed for this transaction.",
+  CCTP_NOT_SUPPORTED_BY_ESCROW:
+    "This escrow was deployed without cross-chain payouts.",
+  CCTP_INVALID_DESTINATION_DOMAIN: "Unsupported CCTP destination domain.",
+  CCTP_INVALID_RECIPIENT:
+    "Recipient address does not match the destination chain.",
+  CCTP_MAX_FEE_EXCEEDS_CAP:
+    "The forwarding fee exceeds 10% of the payout amount.",
+  CCTP_MILESTONE_NOT_FOUND: "That milestone does not exist on this escrow.",
+  CCTP_FORWARDING_FEE_UNAVAILABLE:
+    "Circle did not return a forwarding fee for this route. Retry shortly.",
+  CCTP_IRIS_ERROR: "Circle's attestation API returned an error. Retry shortly.",
+  CCTP_IRIS_UNREACHABLE:
+    "Circle's attestation API could not be reached. Retry shortly.",
+  ESCROW_CCTP_DESTINATION_NOT_SET: "No cross-chain destination is set.",
+  ESCROW_CCTP_INVALID_DESTINATION_DOMAIN:
+    "Unsupported CCTP destination domain.",
+  ESCROW_CCTP_INVALID_RECIPIENT: "Invalid CCTP recipient address.",
+  ESCROW_CCTP_MAX_FEE_EXCEEDS_CAP:
+    "The forwarding fee exceeds 10% of the payout amount.",
+  ESCROW_CCTP_MESSENGER_REJECTED:
+    "Circle's CCTP contract rejected the cross-chain transfer.",
+  ESCROW_CCTP_ONLY_RECEIVER_CAN_SET_DESTINATION:
+    "Only the receiver can set the cross-chain destination.",
+  ESCROW_CCTP_UNSUPPORTED_BURN_TOKEN:
+    "Only USDC can be bridged through CCTP.",
 };
 
 export function humanizeEscrowError(

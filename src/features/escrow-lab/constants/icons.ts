@@ -22,6 +22,8 @@ import {
   TimerIcon,
   ShieldIcon,
   ScaleIcon,
+  GlobeIcon,
+  GlobeOffIcon,
 } from "lucide-react";
 import type { EscrowType, HeldRole, LabWriteAction } from "@/types";
 import {
@@ -58,6 +60,8 @@ export const ACTION_ICONS = {
   approveAndRelease: Zap,
   deploy: RocketIcon,
   extendTtl: TimerIcon,
+  setCrossChainDestination: GlobeIcon,
+  clearCrossChainDestination: GlobeOffIcon,
 } as const satisfies Record<string, LucideIcon>;
 
 export const EVENT_ICONS = {
@@ -98,6 +102,8 @@ const WRITE_ACTION_TO_ICON_KEY: Record<
   "resolve-dispute": "resolve",
   "withdraw-remaining-funds": "withdraw",
   "extend-ttl": "extendTtl",
+  "set-cross-chain-destination": "setCrossChainDestination",
+  "clear-cross-chain-destination": "clearCrossChainDestination",
 };
 
 export function normalizeEscrowType(type: string | null | undefined): EscrowType {

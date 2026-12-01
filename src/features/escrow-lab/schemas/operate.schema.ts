@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidCctpRecipientAddress } from "@/features/escrow-lab/helpers/cctp.helper";
 
 const stellarAddress = z
   .string()
@@ -316,6 +317,62 @@ export const extendTtlSchema = z.object({
   ledgersToExtend: z.number().int().positive(),
 });
 
+export const cctpDestinationDomainSchema = z.union([
+  z.literal(0),
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(5),
+  z.literal(6),
+  z.literal(7),
+]);
+
+const cctpRecipientFields = z.object({
+  destinationDomain: cctpDestinationDomainSchema,
+  recipientAddress: z.string().trim().min(1, "Recipient address is required"),
+});
+
+function refineCctpRecipient(
+  value: { destinationDomain: number; recipientAddress: string },
+  ctx: z.RefinementCtx,
+) {
+  if (
+    !isValidCctpRecipientAddress(value.destinationDomain, value.recipientAddress)
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        value.destinationDomain === 5
+          ? "Solana recipient must be a base58 wallet address"
+          : "Recipient must be an EVM address (0x…)",
+      path: ["recipientAddress"],
+    });
+  }
+}
+
+export const setCrossChainDestinationSingleSchema = z
+  .object({
+    contractId: contractId,
+    receiver: stellarAddress,
+  })
+  .extend(cctpRecipientFields.shape)
+  .superRefine(refineCctpRecipient);
+
+export const setCrossChainDestinationMultiSchema =
+  setCrossChainDestinationSingleSchema.extend({
+    milestoneIndex: z.number().int().nonnegative(),
+  });
+
+export const clearCrossChainDestinationSingleSchema = z.object({
+  contractId: contractId,
+  receiver: stellarAddress,
+});
+
+export const clearCrossChainDestinationMultiSchema =
+  clearCrossChainDestinationSingleSchema.extend({
+    milestoneIndex: z.number().int().nonnegative(),
+  });
+
 export const manageMilestonesSingleSchema = z.object({
   contractId: contractId,
   admin: stellarAddress,
@@ -416,6 +473,8 @@ export const operateLabFormSchema = z.object({
     )
     .min(1)
     .max(50),
+  cctpDestinationDomain: cctpDestinationDomainSchema,
+  cctpRecipientAddress: z.string(),
 });
 
 export type OperateLabFormValues = z.infer<typeof operateLabFormSchema>;

@@ -7,6 +7,9 @@ import {
 import { useLabApiKey } from "@/features/escrow-lab/hooks/useLabApiKey";
 import {
   clipBatchContractIds,
+  cctpAttestationQueryKey,
+  cctpFeeQuoteQueryKey,
+  crossChainDestinationQueryKey,
   escrowDetailQueryKey,
   escrowDetailsBatchQueryKey,
   escrowEventsQueryKey,
@@ -17,7 +20,12 @@ import {
 } from "@/features/escrow-lab/lib/escrow-query-keys";
 import { getLabApiKeyFingerprint } from "@/features/escrow-lab/lib/lab-api-key";
 import { labApiService } from "@/features/escrow-lab/services/lab-api.service";
-import type { EscrowType, ListEscrowsParams } from "@/types";
+import type {
+  CctpDestinationDomain,
+  EscrowType,
+  ListEscrowsParams,
+} from "@/types";
+import { isCctpBurnTxHash } from "@/features/escrow-lab/helpers/cctp.helper";
 
 export const DEFAULT_KEYSET_LIMIT = 20;
 export const DEFAULT_EVENTS_LIMIT = 50;
@@ -120,4 +128,60 @@ export function useEscrowFiltersDefaults(type: EscrowType): ListEscrowsParams {
     sort: "createdAt",
     order: "desc",
   };
+}
+
+export function useCrossChainDestination(
+  contractId: string | null,
+  type: EscrowType | null,
+  milestoneIndex?: number,
+) {
+  const apiKeyFp = useApiKeyFingerprint();
+  const enabled =
+    Boolean(contractId) &&
+    Boolean(type) &&
+    (type !== "multi-release" || milestoneIndex !== undefined);
+
+  return useQuery({
+    queryKey: crossChainDestinationQueryKey(
+      apiKeyFp,
+      contractId,
+      type,
+      milestoneIndex,
+    ),
+    queryFn: () =>
+      labApiService.getCrossChainDestination({
+        contractId: contractId!,
+        type: type!,
+        milestoneIndex,
+      }),
+    enabled,
+    staleTime: 0,
+  });
+}
+
+export function useCctpFeeQuote(
+  destinationDomain: CctpDestinationDomain | null,
+  enabled = true,
+) {
+  const apiKeyFp = useApiKeyFingerprint();
+  return useQuery({
+    queryKey: cctpFeeQuoteQueryKey(apiKeyFp, destinationDomain),
+    queryFn: () => labApiService.getCctpFeeQuote(destinationDomain!),
+    enabled: enabled && destinationDomain !== null,
+    staleTime: 15_000,
+  });
+}
+
+export function useCctpAttestation(burnTxHash: string | null) {
+  const apiKeyFp = useApiKeyFingerprint();
+  const trimmed = burnTxHash?.trim() ?? "";
+  const enabled = isCctpBurnTxHash(trimmed);
+
+  return useQuery({
+    queryKey: cctpAttestationQueryKey(apiKeyFp, enabled ? trimmed : null),
+    queryFn: () => labApiService.getCctpAttestation(trimmed),
+    enabled,
+    refetchInterval: (query) =>
+      query.state.data?.status === "complete" ? false : 4_000,
+  });
 }

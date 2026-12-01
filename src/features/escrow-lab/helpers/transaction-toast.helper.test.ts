@@ -15,4 +15,15 @@ describe("getLabWriteToastMessages", () => {
       success: "Escrow funded successfully",
     });
   });
+
+  it("returns CCTP destination copy", () => {
+    expect(getLabWriteToastMessages("set-cross-chain-destination")).toEqual({
+      loading: "Setting cross-chain destination...",
+      success: "Cross-chain destination registered",
+    });
+    expect(getLabWriteToastMessages("clear-cross-chain-destination")).toEqual({
+      loading: "Clearing cross-chain destination...",
+      success: "Payout restored to Stellar",
+    });
+  });
 });

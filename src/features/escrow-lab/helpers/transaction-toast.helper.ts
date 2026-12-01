@@ -75,6 +75,16 @@ export function getLabWriteToastMessages(
         loading: "Extending contract TTL...",
         success: "Contract TTL extended",
       };
+    case "set-cross-chain-destination":
+      return {
+        loading: "Setting cross-chain destination...",
+        success: "Cross-chain destination registered",
+      };
+    case "clear-cross-chain-destination":
+      return {
+        loading: "Clearing cross-chain destination...",
+        success: "Payout restored to Stellar",
+      };
   }
 }
 

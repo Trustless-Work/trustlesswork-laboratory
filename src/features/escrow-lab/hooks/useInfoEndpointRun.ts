@@ -9,7 +9,12 @@ import {
   LabApiError,
   labApiService,
 } from "@/features/escrow-lab/services/lab-api.service";
-import type { ListEscrowEventsParams, ListEscrowsParams } from "@/types";
+import type {
+  CctpDestinationDomain,
+  EscrowType,
+  ListEscrowEventsParams,
+  ListEscrowsParams,
+} from "@/types";
 
 export interface InfoEndpointRunInput {
   endpoint: InfoEndpointId;
@@ -17,6 +22,10 @@ export interface InfoEndpointRunInput {
   contractIds?: string[];
   listParams?: ListEscrowsParams;
   eventParams?: ListEscrowEventsParams;
+  escrowType?: EscrowType;
+  milestoneIndex?: number;
+  destinationDomain?: CctpDestinationDomain;
+  burnTxHash?: string;
 }
 
 export interface InfoEndpointRunResult {
@@ -43,6 +52,18 @@ function buildRequestPreview(input: InfoEndpointRunInput): Record<string, unknow
       };
     case "milestones":
       return { path: { contractId: input.contractId } };
+    case "cross-chain-destination":
+      return {
+        path: { contractId: input.contractId },
+        query: {
+          type: input.escrowType,
+          milestoneIndex: input.milestoneIndex,
+        },
+      };
+    case "cctp-fee-quote":
+      return { path: { destinationDomain: input.destinationDomain } };
+    case "cctp-attestation":
+      return { path: { burnTxHash: input.burnTxHash } };
   }
 }
 
@@ -71,6 +92,27 @@ async function executeEndpoint(input: InfoEndpointRunInput): Promise<unknown> {
     case "financial":
       if (!contractIds.length) throw new Error("contractIds are required");
       return labApiService.getFinancial(contractIds);
+    case "cross-chain-destination":
+      if (!contractId) throw new Error("contractId is required");
+      if (!input.escrowType) throw new Error("type is required");
+      return labApiService.getCrossChainDestination({
+        contractId,
+        type: input.escrowType,
+        milestoneIndex:
+          input.escrowType === "multi-release"
+            ? input.milestoneIndex
+            : undefined,
+      });
+    case "cctp-fee-quote":
+      if (input.destinationDomain === undefined) {
+        throw new Error("destinationDomain is required");
+      }
+      return labApiService.getCctpFeeQuote(input.destinationDomain);
+    case "cctp-attestation": {
+      const burnTxHash = input.burnTxHash?.trim() ?? "";
+      if (!burnTxHash) throw new Error("burnTxHash is required");
+      return labApiService.getCctpAttestation(burnTxHash);
+    }
   }
 }
 

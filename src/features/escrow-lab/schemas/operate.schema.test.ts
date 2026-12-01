@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   deploySingleSchema,
   operateLabFormSchema,
+  setCrossChainDestinationMultiSchema,
+  setCrossChainDestinationSingleSchema,
   singleReleaseRolesSchema,
   validateUpdateEscrowLabFields,
 } from "@/features/escrow-lab/schemas/operate.schema";
@@ -96,6 +98,8 @@ describe("operateLabFormSchema", () => {
       reason: "Needs review",
       distributions: "G...,100",
       withdrawDistributions: [{ address: "", amount: 0 }],
+      cctpDestinationDomain: 6,
+      cctpRecipientAddress: "",
     });
     expect(result.success).toBe(true);
   });
@@ -110,8 +114,63 @@ describe("operateLabFormSchema", () => {
       reason: "",
       distributions: "",
       withdrawDistributions: [{ address: "", amount: 0 }],
+      cctpDestinationDomain: 27,
+      cctpRecipientAddress: "",
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("setCrossChainDestination schemas", () => {
+  const contractId =
+    "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
+
+  it("accepts a Base EVM destination", () => {
+    const result = setCrossChainDestinationSingleSchema.safeParse({
+      contractId,
+      receiver: G,
+      destinationDomain: 6,
+      recipientAddress: "0x18C385B1748ae257179483564A5FB11bc5C18Ab7",
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects Stellar domain 27 and invalid recipients", () => {
+    expect(
+      setCrossChainDestinationSingleSchema.safeParse({
+        contractId,
+        receiver: G,
+        destinationDomain: 27,
+        recipientAddress: "0x18C385B1748ae257179483564A5FB11bc5C18Ab7",
+      }).success,
+    ).toBe(false);
+    expect(
+      setCrossChainDestinationSingleSchema.safeParse({
+        contractId,
+        receiver: G,
+        destinationDomain: 6,
+        recipientAddress: "not-an-address",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("requires milestoneIndex on multi-release", () => {
+    const result = setCrossChainDestinationMultiSchema.safeParse({
+      contractId,
+      receiver: G,
+      destinationDomain: 6,
+      recipientAddress: "0x18C385B1748ae257179483564A5FB11bc5C18Ab7",
+      milestoneIndex: 0,
+    });
+    expect(result.success).toBe(true);
+    expect(
+      setCrossChainDestinationMultiSchema.safeParse({
+        contractId,
+        receiver: G,
+        destinationDomain: 6,
+        recipientAddress: "0x18C385B1748ae257179483564A5FB11bc5C18Ab7",
+      }).success,
+    ).toBe(false);
   });
 });
 

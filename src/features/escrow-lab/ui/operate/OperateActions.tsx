@@ -17,6 +17,7 @@ import {
   gateReason,
 } from "@/features/escrow-lab/ui/operate/ActionCard";
 import { OperateAdminActions } from "@/features/escrow-lab/ui/operate/OperateAdminActions";
+import { OperateCctpActions } from "@/features/escrow-lab/ui/operate/OperateCctpActions";
 import { OperateSettleActions } from "@/features/escrow-lab/ui/operate/OperateSettleActions";
 import type { EscrowSummary, LabWriteAction } from "@/types";
 
@@ -26,6 +27,7 @@ interface OperateActionsProps {
   walletAddress: string | null;
   selected: number[];
   isPending: boolean;
+  lastReleaseTxHash?: string;
   onRun: (action: LabWriteAction, payload: unknown) => Promise<void>;
 }
 
@@ -35,6 +37,7 @@ export const OperateActions = ({
   walletAddress,
   selected,
   isPending,
+  lastReleaseTxHash,
   onRun,
 }: OperateActionsProps) => {
   const g = (action: LabWriteAction) =>
@@ -154,6 +157,16 @@ export const OperateActions = ({
         walletAddress={walletAddress}
         selected={selected}
         isPending={isPending}
+        onRun={onRun}
+      />
+
+      <OperateCctpActions
+        form={form}
+        escrow={escrow}
+        walletAddress={walletAddress}
+        selected={selected}
+        isPending={isPending}
+        lastReleaseTxHash={lastReleaseTxHash}
         onRun={onRun}
       />
     </>
