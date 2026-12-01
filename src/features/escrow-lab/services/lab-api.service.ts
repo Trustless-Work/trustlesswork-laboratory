@@ -14,6 +14,10 @@ import type {
   ListEscrowsParams,
   ListEscrowsResponse,
   SendTransactionResponse,
+  CctpAttestationResponse,
+  CctpDestinationDomain,
+  CctpFeeQuoteResponse,
+  GetCrossChainDestinationResponse,
 } from "@/types";
 import { getLabApiKey, LAB_API_KEY_HEADER } from "@/features/escrow-lab/lib/lab-api-key";
 
@@ -177,6 +181,33 @@ export const labApiService = {
   ): Promise<BatchEscrowMilestonesResponse> {
     return request(
       `/api/tw/read/batch-milestones${toSearchParams({ contractIds })}`,
+    );
+  },
+
+  getCrossChainDestination(params: {
+    contractId: string;
+    type: EscrowType;
+    milestoneIndex?: number;
+  }): Promise<GetCrossChainDestinationResponse> {
+    return request(
+      `/api/tw/read/cross-chain-destination/${encodeURIComponent(params.contractId)}${toSearchParams(
+        {
+          type: params.type,
+          milestoneIndex: params.milestoneIndex,
+        },
+      )}`,
+    );
+  },
+
+  getCctpFeeQuote(
+    destinationDomain: CctpDestinationDomain,
+  ): Promise<CctpFeeQuoteResponse> {
+    return request(`/api/tw/read/cctp-fee-quote/${destinationDomain}`);
+  },
+
+  getCctpAttestation(burnTxHash: string): Promise<CctpAttestationResponse> {
+    return request(
+      `/api/tw/read/cctp-attestation/${encodeURIComponent(burnTxHash)}`,
     );
   },
 };

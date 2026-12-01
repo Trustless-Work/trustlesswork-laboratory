@@ -107,6 +107,33 @@ export function gateAction(
       }
       return allow();
 
+    case "set-cross-chain-destination":
+    case "clear-cross-chain-destination": {
+      if (escrow.type === "single-release") {
+        if (!hasRole(escrow, walletAddress, "receiver")) {
+          return deny("Only the receiver can configure CCTP payouts");
+        }
+        if (isReleased(escrow)) return deny("Escrow already released");
+        return allow();
+      }
+      if (indexes.length !== 1) {
+        return deny("Select exactly one milestone");
+      }
+      const milestoneIndex = indexes[0]!;
+      const milestone = milestones[milestoneIndex];
+      if (!milestone) {
+        return deny(`Milestone ${milestoneIndex} does not exist`);
+      }
+      if (!isMilestoneReceiver(escrow, walletAddress, milestoneIndex)) {
+        return deny("You are not the receiver for this milestone");
+      }
+      const row = asRecord(milestone);
+      if (row?.released) {
+        return deny(`Milestone ${milestoneIndex} is already released`);
+      }
+      return allow();
+    }
+
     case "change-milestone-status":
       if (!hasRole(escrow, walletAddress, "serviceProvider")) {
         return deny("You are not a service provider");

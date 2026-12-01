@@ -44,6 +44,64 @@ export const OperateSkeleton = () => (
           </div>
         </div>
       </section>
+      <section className="rounded-xl bg-card/20 p-4 ring-1 ring-foreground/10">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-44" />
+            <Skeleton className="h-3 w-56" />
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Skeleton className="size-7 rounded-full" />
+            <Skeleton className="size-4" />
+          </div>
+        </div>
+      </section>
+      <section className="rounded-xl bg-card/20 p-4 ring-1 ring-foreground/10">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-3 w-48" />
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Skeleton className="size-4" />
+          </div>
+        </div>
+      </section>
+      <section className="rounded-xl bg-card/20 p-4 ring-1 ring-foreground/10">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-52" />
+            <Skeleton className="h-3 w-64" />
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Skeleton className="size-7 rounded-full" />
+            <Skeleton className="size-4" />
+          </div>
+        </div>
+      </section>
+      <section className="rounded-xl bg-card/20 p-4 ring-1 ring-foreground/10">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-56" />
+            <Skeleton className="h-3 w-52" />
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Skeleton className="size-7 rounded-full" />
+            <Skeleton className="size-4" />
+          </div>
+        </div>
+      </section>
+      <section className="rounded-xl bg-card/20 p-4 ring-1 ring-foreground/10">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-3 w-60" />
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Skeleton className="size-4" />
+          </div>
+        </div>
+      </section>
     </div>
     <div className="scrollbar-ghost lg:sticky lg:top-32 lg:max-h-[calc(100svh-9rem)] lg:self-start lg:overflow-y-auto">
       <aside className="flex flex-col gap-4 lg:gap-6">
@@ -71,6 +129,15 @@ export const OperateSkeleton = () => (
                 <Skeleton className="h-4 w-14" />
                 <Skeleton className="h-5 w-16 rounded-4xl" />
               </div>
+            </div>
+            <div className="space-y-1">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-5 w-28 rounded-4xl" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+            <div className="space-y-1">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-5 w-24 rounded-4xl" />
             </div>
             <div className="space-y-1">
               <Skeleton className="h-4 w-10" />
@@ -118,6 +185,20 @@ export const OperateSkeleton = () => (
                   </div>
                 </div>
                 <Skeleton className="h-1 w-full rounded-full" />
+                <div className="grid grid-cols-1 gap-3">
+                  <div className="space-y-1">
+                    <Skeleton className="h-3 w-14" />
+                    <Skeleton className="h-4 w-20" />
+                  </div>
+                  <div className="space-y-1">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-4 w-28" />
+                  </div>
+                  <div className="space-y-1">
+                    <Skeleton className="h-3 w-28" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                </div>
               </div>
             ))}
           </div>

@@ -43,6 +43,10 @@ export const InformationTab = () => {
     contractIdsText: escrowId ?? "",
     listParams: listDefaults,
     eventParams: { limit: 50, order: "desc" },
+    escrowType: type,
+    milestoneIndex: "0",
+    destinationDomain: 6,
+    burnTxHash: "",
   });
 
   if (!hydrated) return <InfoSkeleton />;
@@ -60,12 +64,19 @@ export const InformationTab = () => {
 
   const handleRun = () => {
     const contractIds = parseContractIds(form.contractIdsText);
+    const milestoneIndex = Number(form.milestoneIndex);
     const input = {
       endpoint: selected,
       contractId: form.contractId.trim() || undefined,
       contractIds,
       listParams: form.listParams,
       eventParams: form.eventParams,
+      escrowType: form.escrowType,
+      milestoneIndex: Number.isInteger(milestoneIndex)
+        ? milestoneIndex
+        : undefined,
+      destinationDomain: form.destinationDomain,
+      burnTxHash: form.burnTxHash.trim() || undefined,
     };
     setLastRequest({
       endpoint: selected,
@@ -73,6 +84,10 @@ export const InformationTab = () => {
       contractIds,
       listParams: form.listParams,
       eventParams: form.eventParams,
+      type: form.escrowType,
+      milestoneIndex: input.milestoneIndex,
+      destinationDomain: form.destinationDomain,
+      burnTxHash: input.burnTxHash,
     });
     setHasRun(true);
     run.mutate(input);

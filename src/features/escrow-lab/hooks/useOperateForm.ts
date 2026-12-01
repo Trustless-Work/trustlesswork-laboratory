@@ -40,6 +40,8 @@ export function useOperateForm() {
       reason: "",
       distributions: "G...,100",
       withdrawDistributions: [{ address: "", amount: 0 }],
+      cctpDestinationDomain: 6,
+      cctpRecipientAddress: "",
     },
     mode: "onChange",
   });

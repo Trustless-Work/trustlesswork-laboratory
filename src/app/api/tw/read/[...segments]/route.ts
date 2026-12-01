@@ -9,6 +9,30 @@ import {
   executeRead,
   isReadOperation,
 } from "@/lib/trustless-work/read-registry";
+import { isCctpDestinationDomain } from "@/features/escrow-lab/helpers/cctp.helper";
+import { escrowTypeSchema } from "@/features/escrow-lab/schemas/operate.schema";
+import type { CctpDestinationDomain, EscrowType } from "@/types";
+
+function parseEscrowType(value: string | null): EscrowType | undefined {
+  if (!value) return undefined;
+  const parsed = escrowTypeSchema.safeParse(value);
+  return parsed.success ? parsed.data : undefined;
+}
+
+function parseMilestoneIndex(value: string | null): number | undefined {
+  if (value === null || value === "") return undefined;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0) return undefined;
+  return parsed;
+}
+
+function parseDestinationDomain(
+  value: string | undefined,
+): CctpDestinationDomain | undefined {
+  if (!value) return undefined;
+  const parsed = Number(value);
+  return isCctpDestinationDomain(parsed) ? parsed : undefined;
+}
 
 export async function GET(
   request: Request,
@@ -49,6 +73,13 @@ export async function GET(
             ? eventOrder
             : undefined,
       },
+      escrowType: parseEscrowType(searchParams.get("type")),
+      milestoneIndex: parseMilestoneIndex(searchParams.get("milestoneIndex")),
+      destinationDomain:
+        operation === "cctp-fee-quote"
+          ? parseDestinationDomain(maybeId)
+          : undefined,
+      burnTxHash: operation === "cctp-attestation" ? maybeId : undefined,
     });
 
     return NextResponse.json(result);

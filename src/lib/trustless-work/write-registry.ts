@@ -5,6 +5,7 @@ import type {
   EscrowType,
   BuildTransactionResponse,
   DeployEscrowResponse,
+  SetCrossChainDestinationResponse,
 } from "@trustless-work/escrow-js";
 import type { ZodType } from "zod";
 import type { LabWriteAction } from "@/types";
@@ -27,13 +28,20 @@ import {
   updateMultiSchema,
   updateSingleSchema,
   withdrawSchema,
+  setCrossChainDestinationSingleSchema,
+  setCrossChainDestinationMultiSchema,
+  clearCrossChainDestinationSingleSchema,
+  clearCrossChainDestinationMultiSchema,
 } from "@/features/escrow-lab/schemas/operate.schema";
 import {
   approveAndReleaseMilestonesDirect,
   extendTtlDirect,
 } from "@/lib/trustless-work/rest-direct";
 
-type WriteResult = BuildTransactionResponse | DeployEscrowResponse;
+type WriteResult =
+  | BuildTransactionResponse
+  | DeployEscrowResponse
+  | SetCrossChainDestinationResponse;
 
 type WriteExecutor = (
   rest: EscrowRestService,
@@ -67,6 +75,8 @@ export const WRITE_ACTIONS = [
   "resolve-dispute",
   "withdraw-remaining-funds",
   "extend-ttl",
+  "set-cross-chain-destination",
+  "clear-cross-chain-destination",
 ] as const satisfies readonly LabWriteAction[];
 
 export function isWriteAction(value: string): value is LabWriteAction {
@@ -110,6 +120,18 @@ export function getWriteSchema(
       return withdrawSchema;
     case "extend-ttl":
       return extendTtlSchema;
+    case "set-cross-chain-destination":
+      return getSchemaForType(
+        setCrossChainDestinationSingleSchema,
+        setCrossChainDestinationMultiSchema,
+        type,
+      );
+    case "clear-cross-chain-destination":
+      return getSchemaForType(
+        clearCrossChainDestinationSingleSchema,
+        clearCrossChainDestinationMultiSchema,
+        type,
+      );
   }
 }
 
@@ -207,6 +229,20 @@ export async function executeWrite(
         },
         type,
         apiKeyOverride,
+      );
+    case "set-cross-chain-destination":
+      return rest.setCrossChainDestination(
+        payload as Parameters<
+          EscrowRestService["setCrossChainDestination"]
+        >[0],
+        type,
+      );
+    case "clear-cross-chain-destination":
+      return rest.clearCrossChainDestination(
+        payload as Parameters<
+          EscrowRestService["clearCrossChainDestination"]
+        >[0],
+        type,
       );
   }
 }

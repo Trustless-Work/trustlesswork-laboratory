@@ -18,6 +18,7 @@ import {
   isMilestoneApproved,
   isMilestoneReleased,
 } from "@/features/escrow-lab/helpers/lifecycle.helper";
+import { CctpDestinationStatus } from "@/features/escrow-lab/ui/operate/CctpDestinationStatus";
 import { useLinkedAddressHighlight } from "@/features/escrow-lab/hooks/useLinkedAddressHighlight";
 import {
   getAddressOccurrenceCounts,
@@ -204,6 +205,17 @@ export const MilestonesPanel = ({
                           </span>
                         </div>
                       )}
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">
+                        Cross-chain payout
+                      </span>
+                      <CctpDestinationStatus
+                        contractId={escrow.contractId}
+                        type="multi-release"
+                        milestoneIndex={index}
+                        compact
+                      />
                     </div>
                   </div>
                 ) : null}

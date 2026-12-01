@@ -23,13 +23,27 @@ import { Textarea } from "@/components/ui/textarea";
 import type { InfoEndpointDef } from "@/features/escrow-lab/constants/info-endpoints";
 import { BATCH_CONTRACT_IDS_MAX } from "@/features/escrow-lab/lib/escrow-query-keys";
 import { InfoEndpointListFilters } from "@/features/escrow-lab/ui/info/InfoEndpointListFilters";
-import type { ListEscrowEventsParams, ListEscrowsParams } from "@/types";
+import {
+  CCTP_DESTINATION_DOMAINS,
+  getCctpDomainLabel,
+  isCctpDestinationDomain,
+} from "@/features/escrow-lab/helpers/cctp.helper";
+import type {
+  CctpDestinationDomain,
+  EscrowType,
+  ListEscrowEventsParams,
+  ListEscrowsParams,
+} from "@/types";
 
 export interface InfoEndpointFormState {
   contractId: string;
   contractIdsText: string;
   listParams: ListEscrowsParams;
   eventParams: ListEscrowEventsParams;
+  escrowType: EscrowType;
+  milestoneIndex: string;
+  destinationDomain: CctpDestinationDomain;
+  burnTxHash: string;
 }
 
 interface InfoEndpointParamsProps {
@@ -145,6 +159,83 @@ export const InfoEndpointParams = ({
             />
           </Field>
         </div>
+      ) : null}
+
+      {endpoint.needsEscrowType ? (
+        <Field label="type" htmlFor="info-escrow-type">
+          <Select
+            value={form.escrowType}
+            onValueChange={(value) =>
+              onChange({
+                ...form,
+                escrowType: value as EscrowType,
+              })
+            }
+          >
+            <SelectTrigger id="info-escrow-type" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="single-release">single-release</SelectItem>
+              <SelectItem value="multi-release">multi-release</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+      ) : null}
+
+      {endpoint.needsMilestoneIndex && form.escrowType === "multi-release" ? (
+        <Field label="milestoneIndex" htmlFor="info-milestone-index">
+          <Input
+            id="info-milestone-index"
+            type="number"
+            min={0}
+            placeholder="0"
+            value={form.milestoneIndex}
+            onChange={(event) =>
+              onChange({ ...form, milestoneIndex: event.target.value })
+            }
+          />
+        </Field>
+      ) : null}
+
+      {endpoint.needsDestinationDomain ? (
+        <Field label="destinationDomain" htmlFor="info-destination-domain">
+          <Select
+            value={String(form.destinationDomain)}
+            onValueChange={(value) => {
+              const parsed = Number(value);
+              if (!isCctpDestinationDomain(parsed)) return;
+              onChange({
+                ...form,
+                destinationDomain: parsed,
+              });
+            }}
+          >
+            <SelectTrigger id="info-destination-domain" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {CCTP_DESTINATION_DOMAINS.map((domain) => (
+                <SelectItem key={domain} value={String(domain)}>
+                  {domain} — {getCctpDomainLabel(domain)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      ) : null}
+
+      {endpoint.needsBurnTxHash ? (
+        <Field label="burnTxHash" htmlFor="info-burn-tx-hash">
+          <Input
+            id="info-burn-tx-hash"
+            placeholder="64 hex chars"
+            value={form.burnTxHash}
+            onChange={(event) =>
+              onChange({ ...form, burnTxHash: event.target.value })
+            }
+          />
+        </Field>
       ) : null}
 
       {endpoint.hasListFilters ? (

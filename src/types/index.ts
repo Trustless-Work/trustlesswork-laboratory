@@ -54,6 +54,16 @@ export type {
   UpdateMultiReleaseEscrowPayload,
   ManageSingleReleaseMilestonesPayload,
   ManageMultiReleaseMilestonesPayload,
+  CctpDestinationDomain,
+  CctpFeeQuoteResponse,
+  CctpAttestationResponse,
+  CrossChainDestination,
+  GetCrossChainDestinationResponse,
+  SetCrossChainDestinationResponse,
+  SingleReleaseSetCrossChainDestinationPayload,
+  MultiReleaseSetCrossChainDestinationPayload,
+  SingleReleaseClearCrossChainDestinationPayload,
+  MultiReleaseClearCrossChainDestinationPayload,
 } from "@trustless-work/escrow-js";
 
 export type LabTab = "deploy" | "operate" | "info";
@@ -70,7 +80,9 @@ export type LabWriteAction =
   | "dispute"
   | "resolve-dispute"
   | "withdraw-remaining-funds"
-  | "extend-ttl";
+  | "extend-ttl"
+  | "set-cross-chain-destination"
+  | "clear-cross-chain-destination";
 
 export type GateResult =
   | { readonly allowed: true }

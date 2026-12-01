@@ -11,4 +11,10 @@ describe("humanizeEscrowError", () => {
   it("falls back when code is missing", () => {
     expect(humanizeEscrowError(undefined, "raw")).toBe("raw");
   });
+
+  it("maps CCTP API codes", () => {
+    expect(
+      humanizeEscrowError("CCTP_NOT_SUPPORTED_BY_ESCROW", "fallback"),
+    ).toBe("This escrow was deployed without cross-chain payouts.");
+  });
 });

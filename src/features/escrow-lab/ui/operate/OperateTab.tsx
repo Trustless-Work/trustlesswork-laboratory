@@ -30,6 +30,7 @@ export const OperateTab = () => {
   const write = useEscrowWrite();
   const form = useOperateForm();
   const [selected, setSelected] = useState<number[]>([]);
+  const [lastReleaseTxHash, setLastReleaseTxHash] = useState("");
 
   const milestones = useMemo(
     () => (escrow ? getMilestones(escrow) : []),
@@ -63,11 +64,18 @@ export const OperateTab = () => {
   };
 
   const run = async (action: LabWriteAction, payload: unknown) => {
-    await write.mutateAsync({
+    const result = await write.mutateAsync({
       type: normalizeEscrowType(escrow.type),
       action,
       payload,
     });
+    if (
+      (action === "release-funds" ||
+        action === "approve-and-release-milestones") &&
+      result.submitted.txHash
+    ) {
+      setLastReleaseTxHash(result.submitted.txHash);
+    }
   };
 
   return (
@@ -81,6 +89,7 @@ export const OperateTab = () => {
             walletAddress={walletAddress}
             selected={selected}
             isPending={write.isPending}
+            lastReleaseTxHash={lastReleaseTxHash}
             onRun={run}
           />
         </Form>

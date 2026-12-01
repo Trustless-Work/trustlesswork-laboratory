@@ -1,4 +1,4 @@
-import type { ListEscrowsParams } from "@/types";
+import type { CctpDestinationDomain, EscrowType, ListEscrowsParams } from "@/types";
 
 export const BATCH_CONTRACT_IDS_MAX = 50;
 
@@ -56,4 +56,34 @@ export function clipBatchContractIds(
   contractIds: readonly string[],
 ): string[] {
   return contractIds.slice(0, BATCH_CONTRACT_IDS_MAX);
+}
+
+export function crossChainDestinationQueryKey(
+  apiKeyFp: string,
+  contractId: string | null,
+  type: EscrowType | null,
+  milestoneIndex?: number,
+) {
+  return [
+    "escrow",
+    apiKeyFp,
+    contractId,
+    "cross-chain-destination",
+    type,
+    milestoneIndex ?? null,
+  ] as const;
+}
+
+export function cctpFeeQuoteQueryKey(
+  apiKeyFp: string,
+  destinationDomain: CctpDestinationDomain | null,
+) {
+  return ["cctp", apiKeyFp, "fee-quote", destinationDomain] as const;
+}
+
+export function cctpAttestationQueryKey(
+  apiKeyFp: string,
+  burnTxHash: string | null,
+) {
+  return ["cctp", apiKeyFp, "attestation", burnTxHash] as const;
 }

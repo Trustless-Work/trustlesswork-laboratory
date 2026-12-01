@@ -17,6 +17,8 @@ import {
 } from "@/features/escrow-lab/helpers/lifecycle.helper";
 import { getSnapshotRoleAddresses } from "@/features/escrow-lab/helpers/role.helper";
 import { useLinkedAddressHighlight } from "@/features/escrow-lab/hooks/useLinkedAddressHighlight";
+import { normalizeEscrowType } from "@/features/escrow-lab/constants/icons";
+import { CctpDestinationStatus } from "@/features/escrow-lab/ui/operate/CctpDestinationStatus";
 import { OperateActivity } from "@/features/escrow-lab/ui/operate/OperateActivity";
 import { OperateRoleTile } from "@/features/escrow-lab/ui/operate/OperateRoleTile";
 import { getAddressOccurrenceCounts } from "@/helpers/address-occurrence.helper";
@@ -179,6 +181,19 @@ export const OperateAside = ({
               </dd>
             </div>
           </div>
+          {normalizeEscrowType(escrow.type) === "single-release" ? (
+            <div className="min-w-0">
+              <dt className="text-sm text-muted-foreground">
+                Cross-chain payout
+              </dt>
+              <dd className="mt-1">
+                <CctpDestinationStatus
+                  contractId={escrow.contractId}
+                  type="single-release"
+                />
+              </dd>
+            </div>
+          ) : null}
           <OverviewStat label="Title" value={title} />
           <div className="min-w-0">
             {engagementId ? (

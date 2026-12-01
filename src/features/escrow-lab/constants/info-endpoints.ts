@@ -3,10 +3,13 @@ import {
   CoinsIcon,
   FileSearchIcon,
   FlagIcon,
+  GlobeIcon,
   LayersIcon,
   ListIcon,
   ListTreeIcon,
+  ReceiptIcon,
   ScrollTextIcon,
+  ShieldCheckIcon,
 } from "lucide-react";
 import type { ReadOperation } from "@/lib/trustless-work/read-registry";
 
@@ -27,6 +30,10 @@ export interface InfoEndpointDef {
   readonly needsContractIds: boolean;
   readonly hasListFilters: boolean;
   readonly hasEventParams: boolean;
+  readonly needsEscrowType?: boolean;
+  readonly needsMilestoneIndex?: boolean;
+  readonly needsDestinationDomain?: boolean;
+  readonly needsBurnTxHash?: boolean;
 }
 
 export const INFO_ENDPOINTS: readonly InfoEndpointDef[] = [
@@ -241,6 +248,98 @@ export const INFO_ENDPOINTS: readonly InfoEndpointDef[] = [
     needsContractIds: true,
     hasListFilters: false,
     hasEventParams: false,
+  },
+  {
+    id: "cross-chain-destination",
+    method: "GET",
+    corePath:
+      "/escrow/{type}/v2/cross-chain-destination/{contractId}[/{milestoneIndex}]",
+    labPath: "/api/tw/read/cross-chain-destination/{contractId}",
+    title: "Cross-chain destination",
+    purpose:
+      "Read the receiver CCTP payout target, or null for a Stellar payout.",
+    howToUse:
+      "Pass contractId and escrow type. Multi-release also needs milestoneIndex — each milestone has its own destination. 409 CCTP_NOT_SUPPORTED_BY_ESCROW means this escrow was not deployed from a cross-chain contract.",
+    requestShape: [
+      "GET /escrow/{type}/v2/cross-chain-destination/{contractId}",
+      "GET /escrow/{type}/v2/cross-chain-destination/{contractId}/{milestoneIndex}",
+      "",
+      "Path",
+      "  type: \"single-release\" | \"multi-release\"",
+      "  contractId: string",
+      "  milestoneIndex?: number  // multi-release",
+    ].join("\n"),
+    responseShape: [
+      "{ destinationDomain: number, recipient: string } | null",
+    ].join("\n"),
+    icon: GlobeIcon,
+    needsContractId: true,
+    needsContractIds: false,
+    hasListFilters: false,
+    hasEventParams: false,
+    needsEscrowType: true,
+    needsMilestoneIndex: true,
+  },
+  {
+    id: "cctp-fee-quote",
+    method: "GET",
+    corePath: "/cctp/fee-quote/{destinationDomain}",
+    labPath: "/api/tw/read/cctp-fee-quote/{destinationDomain}",
+    title: "CCTP fee quote",
+    purpose:
+      "Live Circle forwarding-fee snapshot for a destination domain.",
+    howToUse:
+      "Pass destinationDomain (0 Ethereum, 1 Avalanche, 2 OP, 3 Arbitrum, 5 Solana, 6 Base, 7 Polygon). This is a preview, not a locked price — gas-driven L1s can move between reads.",
+    requestShape: [
+      "GET /cctp/fee-quote/{destinationDomain}",
+      "",
+      "Path",
+      "  destinationDomain: 0 | 1 | 2 | 3 | 5 | 6 | 7",
+    ].join("\n"),
+    responseShape: [
+      "{",
+      "  destinationDomain: number",
+      "  estimatedFeeUsdc: number",
+      "}",
+    ].join("\n"),
+    icon: ReceiptIcon,
+    needsContractId: false,
+    needsContractIds: false,
+    hasListFilters: false,
+    hasEventParams: false,
+    needsDestinationDomain: true,
+  },
+  {
+    id: "cctp-attestation",
+    method: "GET",
+    corePath: "/cctp/attestation/{burnTxHash}",
+    labPath: "/api/tw/read/cctp-attestation/{burnTxHash}",
+    title: "CCTP attestation",
+    purpose:
+      "Circle Iris status for a Stellar CCTP burn (the release tx hash).",
+    howToUse:
+      "Pass the 64-hex Stellar tx hash from release. Poll until status is complete. When Circle's Forwarding Service mints, forwardTxHash is the destination-chain tx — the receiver does not need to mint.",
+    requestShape: [
+      "GET /cctp/attestation/{burnTxHash}",
+      "",
+      "Path",
+      "  burnTxHash: string  // 64 hex chars",
+    ].join("\n"),
+    responseShape: [
+      "{",
+      "  status: \"pending\" | \"complete\"",
+      "  message?: string",
+      "  attestation?: string",
+      "  forwardTxHash?: string",
+      "  feeExecuted?: string",
+      "}",
+    ].join("\n"),
+    icon: ShieldCheckIcon,
+    needsContractId: false,
+    needsContractIds: false,
+    hasListFilters: false,
+    hasEventParams: false,
+    needsBurnTxHash: true,
   },
 ] as const;
 

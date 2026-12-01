@@ -127,6 +127,14 @@ export function useEscrowWrite() {
           await queryClient.invalidateQueries({
             queryKey: escrowMilestonesQueryKey(apiKeyFp, contractId),
           });
+          await queryClient.invalidateQueries({
+            queryKey: [
+              "escrow",
+              apiKeyFp,
+              contractId,
+              "cross-chain-destination",
+            ],
+          });
         }
 
         return {
