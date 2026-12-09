@@ -2,6 +2,9 @@ import type { CctpDestinationDomain } from "@/types";
 
 export const CCTP_DESTINATION_DOMAINS = [0, 1, 2, 3, 5, 6, 7] as const;
 
+/** Max `crossChain` distribution entries per resolve / withdraw transaction. */
+export const MAX_CROSS_CHAIN_DISTRIBUTIONS = 5;
+
 export const CCTP_DOMAIN_LABELS = {
   0: "Ethereum",
   1: "Avalanche",

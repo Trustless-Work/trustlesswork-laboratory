@@ -24,8 +24,8 @@ importers:
         specifier: ^5.102.8
         version: 5.102.8(@tanstack/react-query@5.102.8(react@19.2.8))(react@19.2.8)
       '@trustless-work/escrow-js':
-        specifier: 1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: 1.0.0-beta.4
+        version: 1.0.0-beta.4
       '@uiw/react-json-view':
         specifier: 2.0.0-alpha.43
         version: 2.0.0-alpha.43(@babel/runtime@7.29.7)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -2351,8 +2351,8 @@ packages:
     peerDependencies:
       tslib: ^2.6.2
 
-  '@trustless-work/escrow-js@1.0.0-beta.3':
-    resolution: {integrity: sha512-EDfDZbEbYVcqbRbmG2n+OkN5t4YLcoXdSp3gMCoQfesLO1AcqndZSxK6aepH+xnr3aqboomWqX+myYDWiiFLlw==}
+  '@trustless-work/escrow-js@1.0.0-beta.4':
+    resolution: {integrity: sha512-6jcgSWi/RFHMbYK22mKiS0mFnUcgfFmuZlIXR/H+EIpwCgXKBU1PZBhNeSBiWcVgZ4MHIhQRAlTshVf70UobDA==}
     engines: {node: '>=18'}
 
   '@ts-morph/common@0.27.0':
@@ -8731,7 +8731,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@trustless-work/escrow-js@1.0.0-beta.3': {}
+  '@trustless-work/escrow-js@1.0.0-beta.4': {}
 
   '@ts-morph/common@0.27.0':
     dependencies:

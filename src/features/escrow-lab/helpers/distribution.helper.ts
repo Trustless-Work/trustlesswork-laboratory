@@ -4,8 +4,13 @@ import {
   parseAmount,
   sumDistributions,
 } from "@/features/escrow-lab/helpers/amount.helper";
+import {
+  isValidCctpRecipientAddress,
+  MAX_CROSS_CHAIN_DISTRIBUTIONS,
+} from "@/features/escrow-lab/helpers/cctp.helper";
 import { getMilestones } from "@/features/escrow-lab/helpers/lifecycle.helper";
-import type { EscrowSummary } from "@/types";
+import type { DistributionFormRow } from "@/features/escrow-lab/schemas/operate.schema";
+import type { Distribution, EscrowSummary } from "@/types";
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (typeof value === "object" && value !== null) {
@@ -14,32 +19,88 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return null;
 }
 
-export function parseDistributionLines(raw: string): Array<{
-  address: string;
-  amount: number;
-}> {
-  return raw
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const [address, amount] = line.split(",");
+export function createEmptyDistributionRow(
+  amount = 0,
+): DistributionFormRow {
+  return {
+    channel: "stellar",
+    address: "",
+    amount,
+    destinationDomain: 6,
+    recipientAddress: "",
+  };
+}
+
+export function toDistributionPayload(
+  rows: DistributionFormRow[],
+): Distribution[] {
+  return rows.map((row) => {
+    if (row.channel === "cross-chain") {
       return {
-        address: (address ?? "").trim(),
-        amount: Number(amount),
+        amount: Number(row.amount),
+        crossChain: {
+          destinationDomain: row.destinationDomain,
+          recipientAddress: row.recipientAddress.trim(),
+        },
       };
-    });
+    }
+    return {
+      address: row.address.trim(),
+      amount: Number(row.amount),
+    };
+  });
+}
+
+export function isDistributionRowComplete(row: DistributionFormRow): boolean {
+  if (!(Number(row.amount) > 0)) return false;
+  if (row.channel === "cross-chain") {
+    return isValidCctpRecipientAddress(
+      row.destinationDomain,
+      row.recipientAddress,
+    );
+  }
+  return row.address.trim().length > 0;
+}
+
+export function countCrossChainDistributions(
+  distributions: Distribution[],
+): number {
+  return distributions.filter((row) => row.crossChain !== undefined).length;
+}
+
+function validateDistributionEntries(
+  distributions: Distribution[],
+): string | null {
+  if (distributions.length === 0) return "Add at least one distribution";
+  if (
+    distributions.some((row) => {
+      if (!(row.amount > 0)) return true;
+      if (row.crossChain) {
+        return !isValidCctpRecipientAddress(
+          row.crossChain.destinationDomain,
+          row.crossChain.recipientAddress,
+        );
+      }
+      return !row.address?.trim();
+    })
+  ) {
+    return "Each row needs a destination and a positive amount";
+  }
+  if (
+    countCrossChainDistributions(distributions) > MAX_CROSS_CHAIN_DISTRIBUTIONS
+  ) {
+    return `At most ${MAX_CROSS_CHAIN_DISTRIBUTIONS} cross-chain payouts per transaction`;
+  }
+  return null;
 }
 
 export function validateResolveDistributions(
   escrow: EscrowSummary,
-  distributions: Array<{ address: string; amount: number }>,
+  distributions: Distribution[],
   milestoneIndexes: number[] = [],
 ): string | null {
-  if (distributions.length === 0) return "Add at least one distribution";
-  if (distributions.some((row) => !row.address || !(row.amount > 0))) {
-    return "Each line must be address,amount with a positive amount";
-  }
+  const entryError = validateDistributionEntries(distributions);
+  if (entryError) return entryError;
 
   const total = sumDistributions(distributions);
 
@@ -78,21 +139,22 @@ export function getWithdrawAllocationStatus(input: {
     return `${formatAmount(balance - allocated)} ${assetSymbol} still unassigned`;
   }
   if (incomplete) {
-    return "Each row needs a wallet and a positive amount";
+    return "Each row needs a destination and a positive amount";
   }
   return `${formatAmount(allocated)} ${assetSymbol} assigned`;
 }
 
-/** Withdraw is a full sweep: wallet rows must add up to the remaining balance. */
+/** Withdraw is a full sweep: rows must add up to the remaining balance. */
 export function validateWithdrawDistributions(
   escrow: EscrowSummary,
-  distributions: Array<{ address: string; amount: number }>,
+  distributions: Distribution[],
 ): string | null {
-  if (distributions.length === 0) return "Add at least one wallet";
-  if (
-    distributions.some((row) => !row.address.trim() || !(row.amount > 0))
-  ) {
-    return "Each row needs a wallet and a positive amount";
+  const entryError = validateDistributionEntries(distributions);
+  if (entryError) {
+    if (entryError === "Add at least one distribution") {
+      return "Add at least one wallet";
+    }
+    return entryError;
   }
 
   const balance = parseAmount(escrow.balance);

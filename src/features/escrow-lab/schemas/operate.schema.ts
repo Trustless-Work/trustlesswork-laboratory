@@ -290,33 +290,6 @@ export const disputeMultiSchema = z.object({
   milestoneIndexes: z.array(z.number().int().nonnegative()).min(1).max(50),
 });
 
-export const distributionSchema = z.object({
-  address: stellarAddress,
-  amount: z.number().positive(),
-});
-
-export const resolveDisputeSingleSchema = z.object({
-  contractId: contractId,
-  disputeResolver: stellarAddress,
-  distributions: z.array(distributionSchema).min(1).max(50),
-});
-
-export const resolveDisputeMultiSchema = resolveDisputeSingleSchema.extend({
-  milestoneIndexes: z.array(z.number().int().nonnegative()).min(1).max(50),
-});
-
-export const withdrawSchema = z.object({
-  contractId: contractId,
-  disputeResolver: stellarAddress,
-  distributions: z.array(distributionSchema).min(1).max(50),
-});
-
-export const extendTtlSchema = z.object({
-  contractId: contractId,
-  admin: stellarAddress,
-  ledgersToExtend: z.number().int().positive(),
-});
-
 export const cctpDestinationDomainSchema = z.union([
   z.literal(0),
   z.literal(1),
@@ -349,6 +322,59 @@ function refineCctpRecipient(
     });
   }
 }
+
+export const crossChainPayoutSchema = cctpRecipientFields.superRefine(
+  refineCctpRecipient,
+);
+
+export const distributionSchema = z
+  .object({
+    address: stellarAddress.optional(),
+    amount: z.number().positive(),
+    crossChain: crossChainPayoutSchema.optional(),
+  })
+  .superRefine((value, ctx) => {
+    const hasAddress = Boolean(value.address);
+    const hasCrossChain = value.crossChain !== undefined;
+    if (hasAddress === hasCrossChain) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Provide either a Stellar address or a cross-chain payout",
+      });
+    }
+  });
+
+export const distributionFormRowSchema = z.object({
+  channel: z.enum(["stellar", "cross-chain"]),
+  address: z.string(),
+  amount: z.number().min(0),
+  destinationDomain: cctpDestinationDomainSchema,
+  recipientAddress: z.string(),
+});
+
+export type DistributionFormRow = z.infer<typeof distributionFormRowSchema>;
+
+export const resolveDisputeSingleSchema = z.object({
+  contractId: contractId,
+  disputeResolver: stellarAddress,
+  distributions: z.array(distributionSchema).min(1).max(50),
+});
+
+export const resolveDisputeMultiSchema = resolveDisputeSingleSchema.extend({
+  milestoneIndexes: z.array(z.number().int().nonnegative()).min(1).max(50),
+});
+
+export const withdrawSchema = z.object({
+  contractId: contractId,
+  disputeResolver: stellarAddress,
+  distributions: z.array(distributionSchema).min(1).max(50),
+});
+
+export const extendTtlSchema = z.object({
+  contractId: contractId,
+  admin: stellarAddress,
+  ledgersToExtend: z.number().int().positive(),
+});
 
 export const setCrossChainDestinationSingleSchema = z
   .object({
@@ -463,16 +489,8 @@ export const operateLabFormSchema = z.object({
   status: z.string().min(1, "Status is required").max(50),
   evidence: z.string().max(500).optional(),
   reason: z.string().min(1, "Reason is required").max(500),
-  distributions: z.string().min(1, "Distributions are required"),
-  withdrawDistributions: z
-    .array(
-      z.object({
-        address: z.string(),
-        amount: z.number().min(0),
-      }),
-    )
-    .min(1)
-    .max(50),
+  distributions: z.array(distributionFormRowSchema).min(1).max(50),
+  withdrawDistributions: z.array(distributionFormRowSchema).min(1).max(50),
   cctpDestinationDomain: cctpDestinationDomainSchema,
   cctpRecipientAddress: z.string(),
 });

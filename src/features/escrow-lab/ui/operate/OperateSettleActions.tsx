@@ -19,12 +19,12 @@ import {
   parseAmount,
 } from "@/features/escrow-lab/helpers/amount.helper";
 import {
-  parseDistributionLines,
+  toDistributionPayload,
   validateResolveDistributions,
   validateWithdrawDistributions,
 } from "@/features/escrow-lab/helpers/distribution.helper";
 import { gateAction } from "@/features/escrow-lab/helpers/gating.helper";
-import { WithdrawDistributionsFields } from "@/features/escrow-lab/ui/operate/WithdrawDistributionsFields";
+import { DistributionRowsFields } from "@/features/escrow-lab/ui/operate/DistributionRowsFields";
 import { toast } from "sonner";
 import type { EscrowSummary, LabWriteAction } from "@/types";
 
@@ -137,8 +137,8 @@ export const OperateSettleActions = ({
         title="Resolve Dispute"
         description={
           escrow.type === "single-release"
-            ? "One address,amount per line. Sum must equal the escrow balance."
-            : "One address,amount per line. Sum must be ≤ selected milestone amounts."
+            ? "Pay each share on Stellar or cross-chain via CCTP. Sum must equal the escrow balance."
+            : "Pay each share on Stellar or cross-chain via CCTP. Sum must be ≤ selected milestone amounts."
         }
         action="resolve-dispute"
         roles={["dispute-resolvers"]}
@@ -147,7 +147,7 @@ export const OperateSettleActions = ({
         onSubmit={async () => {
           const valid = await form.trigger("distributions");
           if (!valid) return;
-          const distributions = parseDistributionLines(
+          const distributions = toDistributionPayload(
             form.getValues("distributions"),
           );
           const error = validateResolveDistributions(
@@ -176,29 +176,20 @@ export const OperateSettleActions = ({
           );
         }}
       >
-        <FormField
-          control={form.control}
+        <DistributionRowsFields
+          form={form}
           name="distributions"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel required>Distributions</FormLabel>
-              <FormControl>
-                <Textarea
-                  {...field}
-                  className="font-mono"
-                  placeholder="G…,100"
-                  rows={3}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          helperText={
+            escrow.type === "single-release"
+              ? `Assign ${remainingBalance} ${assetSymbol} across Stellar wallets and/or cross-chain recipients (max 5 CCTP).`
+              : "Split disputed milestone funds across Stellar wallets and/or cross-chain recipients (max 5 CCTP)."
+          }
         />
       </ActionCard>
 
       <ActionCard
         title="Withdraw Remaining Funds"
-        description="After release or a resolved dispute, send the leftover balance to one or more wallets."
+        description="After release or a resolved dispute, send the leftover balance to Stellar wallets and/or cross-chain recipients."
         action="withdraw-remaining-funds"
         roles={["dispute-resolvers"]}
         loading={isPending}
@@ -206,12 +197,9 @@ export const OperateSettleActions = ({
         onSubmit={async () => {
           const valid = await form.trigger("withdrawDistributions");
           if (!valid) return;
-          const distributions = form
-            .getValues("withdrawDistributions")
-            .map((row) => ({
-              address: row.address.trim(),
-              amount: Number(row.amount),
-            }));
+          const distributions = toDistributionPayload(
+            form.getValues("withdrawDistributions"),
+          );
           const error = validateWithdrawDistributions(escrow, distributions);
           if (error) {
             toast.error(error);
@@ -224,10 +212,13 @@ export const OperateSettleActions = ({
           });
         }}
       >
-        <WithdrawDistributionsFields
+        <DistributionRowsFields
           form={form}
+          name="withdrawDistributions"
           balance={remainingBalance}
           assetSymbol={assetSymbol}
+          showAllocationStatus
+          helperText={`Assign the remaining ${remainingBalance} ${assetSymbol}. Mix Stellar and cross-chain payouts; amounts must add up to that balance.`}
         />
       </ActionCard>
     </>
