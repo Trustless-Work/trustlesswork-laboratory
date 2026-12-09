@@ -2,6 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { createEmptyDistributionRow } from "@/features/escrow-lab/helpers/distribution.helper";
 import {
   operateLabFormSchema,
   type OperateLabFormValues,
@@ -38,8 +39,8 @@ export function useOperateForm() {
       status: "completed",
       evidence: "",
       reason: "",
-      distributions: "G...,100",
-      withdrawDistributions: [{ address: "", amount: 0 }],
+      distributions: [createEmptyDistributionRow()],
+      withdrawDistributions: [createEmptyDistributionRow()],
       cctpDestinationDomain: 6,
       cctpRecipientAddress: "",
     },

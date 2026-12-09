@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   deploySingleSchema,
+  distributionSchema,
   operateLabFormSchema,
   setCrossChainDestinationMultiSchema,
   setCrossChainDestinationSingleSchema,
@@ -96,8 +97,24 @@ describe("operateLabFormSchema", () => {
       status: "completed",
       evidence: "",
       reason: "Needs review",
-      distributions: "G...,100",
-      withdrawDistributions: [{ address: "", amount: 0 }],
+      distributions: [
+        {
+          channel: "stellar",
+          address: "",
+          amount: 0,
+          destinationDomain: 6,
+          recipientAddress: "",
+        },
+      ],
+      withdrawDistributions: [
+        {
+          channel: "stellar",
+          address: "",
+          amount: 0,
+          destinationDomain: 6,
+          recipientAddress: "",
+        },
+      ],
       cctpDestinationDomain: 6,
       cctpRecipientAddress: "",
     });
@@ -112,12 +129,40 @@ describe("operateLabFormSchema", () => {
       fundAmount: 0,
       status: "",
       reason: "",
-      distributions: "",
-      withdrawDistributions: [{ address: "", amount: 0 }],
+      distributions: [],
+      withdrawDistributions: [],
       cctpDestinationDomain: 27,
       cctpRecipientAddress: "",
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("distributionSchema", () => {
+  it("accepts stellar or cross-chain entries, not both or neither", () => {
+    expect(
+      distributionSchema.safeParse({ address: G, amount: 10 }).success,
+    ).toBe(true);
+    expect(
+      distributionSchema.safeParse({
+        amount: 10,
+        crossChain: {
+          destinationDomain: 6,
+          recipientAddress: "0x18C385B1748ae257179483564A5FB11bc5C18Ab7",
+        },
+      }).success,
+    ).toBe(true);
+    expect(distributionSchema.safeParse({ amount: 10 }).success).toBe(false);
+    expect(
+      distributionSchema.safeParse({
+        address: G,
+        amount: 10,
+        crossChain: {
+          destinationDomain: 6,
+          recipientAddress: "0x18C385B1748ae257179483564A5FB11bc5C18Ab7",
+        },
+      }).success,
+    ).toBe(false);
   });
 });
 

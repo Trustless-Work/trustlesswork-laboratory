@@ -1,17 +1,42 @@
 import { describe, expect, it } from "vitest";
 import type { EscrowSummary } from "@/types";
 import {
+  countCrossChainDistributions,
+  createEmptyDistributionRow,
   getWithdrawAllocationStatus,
-  parseDistributionLines,
+  toDistributionPayload,
   validateResolveDistributions,
   validateWithdrawDistributions,
 } from "./distribution.helper";
 
-describe("parseDistributionLines", () => {
-  it("parses address,amount rows", () => {
-    expect(parseDistributionLines("GABC,10\nGDEF,5")).toEqual([
-      { address: "GABC", amount: 10 },
-      { address: "GDEF", amount: 5 },
+describe("toDistributionPayload", () => {
+  it("maps stellar and cross-chain rows", () => {
+    expect(
+      toDistributionPayload([
+        {
+          channel: "stellar",
+          address: " GABC ",
+          amount: 40,
+          destinationDomain: 6,
+          recipientAddress: "",
+        },
+        {
+          channel: "cross-chain",
+          address: "",
+          amount: 60,
+          destinationDomain: 6,
+          recipientAddress: " 0xabc0000000000000000000000000000000000001 ",
+        },
+      ]),
+    ).toEqual([
+      { address: "GABC", amount: 40 },
+      {
+        amount: 60,
+        crossChain: {
+          destinationDomain: 6,
+          recipientAddress: "0xabc0000000000000000000000000000000000001",
+        },
+      },
     ]);
   });
 });
@@ -29,6 +54,44 @@ describe("validateResolveDistributions", () => {
     expect(
       validateResolveDistributions(escrow, [{ address: "G1", amount: 100 }]),
     ).toBeNull();
+  });
+
+  it("allows a mix of stellar and cross-chain entries", () => {
+    const escrow = {
+      type: "single-release",
+      balance: "100",
+      snapshot: {},
+    } as EscrowSummary;
+    expect(
+      validateResolveDistributions(escrow, [
+        { address: "G1", amount: 40 },
+        {
+          amount: 60,
+          crossChain: {
+            destinationDomain: 6,
+            recipientAddress: "0xabc0000000000000000000000000000000000001",
+          },
+        },
+      ]),
+    ).toBeNull();
+  });
+
+  it("rejects more than five cross-chain payouts", () => {
+    const escrow = {
+      type: "single-release",
+      balance: "5",
+      snapshot: {},
+    } as EscrowSummary;
+    const distributions = Array.from({ length: 6 }, () => ({
+      amount: 1,
+      crossChain: {
+        destinationDomain: 6 as const,
+        recipientAddress: "0xabc0000000000000000000000000000000000001",
+      },
+    }));
+    expect(validateResolveDistributions(escrow, distributions)).toMatch(
+      /at most 5/i,
+    );
   });
 
   it("allows sum ≤ selected milestone amounts for multi-release", () => {
@@ -84,7 +147,7 @@ describe("getWithdrawAllocationStatus", () => {
         incomplete: true,
         over: false,
       }),
-    ).toMatch(/wallet/i);
+    ).toMatch(/destination/i);
     expect(
       getWithdrawAllocationStatus({
         allocated: 50,
@@ -113,9 +176,38 @@ describe("validateWithdrawDistributions", () => {
     ).toMatch(/Assigned 60/);
     expect(
       validateWithdrawDistributions(escrow, [{ address: "", amount: 50 }]),
-    ).toMatch(/wallet/i);
+    ).toMatch(/destination/i);
     expect(
       validateWithdrawDistributions(escrow, [{ address: "G1", amount: 50 }]),
     ).toBeNull();
+  });
+});
+
+describe("createEmptyDistributionRow", () => {
+  it("defaults to a stellar payout row", () => {
+    expect(createEmptyDistributionRow(12)).toEqual({
+      channel: "stellar",
+      address: "",
+      amount: 12,
+      destinationDomain: 6,
+      recipientAddress: "",
+    });
+  });
+});
+
+describe("countCrossChainDistributions", () => {
+  it("counts only cross-chain entries", () => {
+    expect(
+      countCrossChainDistributions([
+        { address: "G1", amount: 1 },
+        {
+          amount: 2,
+          crossChain: {
+            destinationDomain: 6,
+            recipientAddress: "0xabc0000000000000000000000000000000000001",
+          },
+        },
+      ]),
+    ).toBe(1);
   });
 });

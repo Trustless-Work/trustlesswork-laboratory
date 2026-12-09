@@ -58,6 +58,7 @@ export type {
   CctpFeeQuoteResponse,
   CctpAttestationResponse,
   CrossChainDestination,
+  CrossChainPayout,
   GetCrossChainDestinationResponse,
   SetCrossChainDestinationResponse,
   SingleReleaseSetCrossChainDestinationPayload,

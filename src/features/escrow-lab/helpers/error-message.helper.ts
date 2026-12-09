@@ -61,6 +61,18 @@ const HUMAN_COPY: Record<string, string> = {
     "Only the receiver can set the cross-chain destination.",
   ESCROW_CCTP_UNSUPPORTED_BURN_TOKEN:
     "Only USDC can be bridged through CCTP.",
+  ESCROW_TOO_MANY_CROSS_CHAIN_PAYOUTS:
+    "At most 5 cross-chain payouts are allowed per transaction.",
+  ESCROW_CROSS_CHAIN_INVALID_DESTINATION_DOMAIN:
+    "Unsupported cross-chain destination domain.",
+  ESCROW_CROSS_CHAIN_INVALID_RECIPIENT:
+    "Recipient address does not match the destination chain.",
+  ESCROW_CROSS_CHAIN_MAX_FEE_EXCEEDS_CAP:
+    "The forwarding fee exceeds 10% of the payout amount.",
+  ESCROW_CROSS_CHAIN_UNSUPPORTED_BURN_TOKEN:
+    "Only USDC can be bridged through CCTP.",
+  CCTP_TOO_MANY_CROSS_CHAIN_PAYOUTS:
+    "At most 5 cross-chain payouts are allowed per transaction.",
 };
 
 export function humanizeEscrowError(
