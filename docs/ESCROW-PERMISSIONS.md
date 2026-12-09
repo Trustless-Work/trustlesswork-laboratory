@@ -201,7 +201,7 @@ See [`ESCROW-VALIDATIONS.md`](./ESCROW-VALIDATIONS.md) §§1.6 / 2.6. Single: al
 See the actions doc. DR **cannot** open a dispute. Resolve does not set `released`. Withdraw is not a release.
 
 ### 4.6 CCTP
-Only the receiver for that scope; domains `0,1,2,3,5,6,7` (never `27`). Does not apply to resolve/withdraw (always a Stellar transfer).
+Only the receiver for that scope; domains `0,1,2,3,5,6,7` (never `27`). Does not apply to resolve/withdraw: there the DR picks per entry between a Stellar address and a cross-chain payout (max 5 per transaction).
 
 ---
 
