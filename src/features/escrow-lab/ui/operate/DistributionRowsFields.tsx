@@ -6,7 +6,6 @@ import { useFieldArray, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   amountsEqual,
-  formatAmount,
   sumDistributions,
 } from "@/features/escrow-lab/helpers/amount.helper";
 import {
