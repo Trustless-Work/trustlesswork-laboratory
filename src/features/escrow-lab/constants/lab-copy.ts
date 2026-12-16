@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   FilePlus2Icon,
+  RadioIcon,
   SearchIcon,
   WrenchIcon,
 } from "lucide-react";
@@ -36,6 +37,15 @@ export function getLabHeaderCopy(
       title: "Escrow Information",
       description:
         "Pick a read endpoint, inspect its docs and request shape, run it, and read the JSON response — scoped to the active API key.",
+    };
+  }
+
+  if (tab === "webhooks") {
+    return {
+      icon: RadioIcon,
+      title: "Webhook Events",
+      description:
+        "Incoming Standard Webhooks deliveries to /events. Open an event to inspect the verified payload.",
     };
   }
 
