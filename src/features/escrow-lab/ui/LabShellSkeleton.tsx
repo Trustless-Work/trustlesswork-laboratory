@@ -36,7 +36,7 @@ export const LabShellSkeleton = () => (
         <Separator />
       </div>
 
-      <Skeleton className="h-9 w-56 rounded-4xl" />
+      <Skeleton className="h-9 w-72 rounded-4xl" />
 
       <div className="rounded-xl ring-1 ring-foreground/10">
         <div className="flex flex-col gap-5 p-4 sm:p-6">

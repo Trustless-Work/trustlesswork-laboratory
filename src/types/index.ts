@@ -67,7 +67,7 @@ export type {
   MultiReleaseClearCrossChainDestinationPayload,
 } from "@trustless-work/escrow-js";
 
-export type LabTab = "deploy" | "operate" | "info";
+export type LabTab = "deploy" | "operate" | "info" | "webhooks";
 
 export type LabWriteAction =
   | "deploy"
